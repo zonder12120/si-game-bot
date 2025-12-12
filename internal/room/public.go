@@ -1,6 +1,7 @@
 package room
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
@@ -9,6 +10,8 @@ import (
 	"github.com/zonder12120/tg-quiz/internal/telegram/render"
 	"github.com/zonder12120/tg-quiz/internal/telegram/user"
 )
+
+var ErrAlreadyAnswering = errors.New("уже есть отвечающий игрок")
 
 func (m *Manager) GetRoom(roomID string) (*RoomSnapshot, error) {
 	value, ok := m.rooms.Load(roomID)
@@ -195,7 +198,7 @@ func (m *Manager) StartAnswer(roomID string, tgID int64) error {
 	}
 
 	if foundRoom.Round.AnsweringPlayer != 0 {
-		return nil
+		return ErrAlreadyAnswering
 	}
 
 	foundRoom.updateTimestamp()

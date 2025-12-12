@@ -1,9 +1,11 @@
 package game
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
+	"github.com/zonder12120/tg-quiz/internal/room"
 	"github.com/zonder12120/tg-quiz/internal/telegram/keyboard"
 	"github.com/zonder12120/tg-quiz/internal/telegram/render"
 	"github.com/zonder12120/tg-quiz/internal/telegram/state"
@@ -89,6 +91,9 @@ func (s *Service) StartRound(roomID string) error {
 func (s *Service) StartAnswer(roomID string, tgID int64) error {
 	err := s.roomManager.StartAnswer(roomID, tgID)
 	if err != nil {
+		if errors.Is(err, room.ErrAlreadyAnswering) {
+			return nil
+		}
 		return err
 	}
 
